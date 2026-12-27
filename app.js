@@ -28,6 +28,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Array.from(crypto.g
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const fmtDate = s => { if (!s) return '—'; const [y, m, d] = s.split('-'); return `${+d} ${MONTHS[+m - 1]} ${y}`; };
 const svgIcon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.innerHTML = d; return s; };
+const X_MARK = '<path d="M7 7l10 10M17 7L7 17"/>';
 
 let toastTimer;
 function toast(msg) {
@@ -210,7 +211,7 @@ class MultiSelect {
   _bubbles() {
     this.bubbles.replaceChildren(...Array.from(this.sel, ([k, d]) =>
       h('span', { class: 'bubble' }, h('span', { class: 'bt', text: this._label(k, d) }),
-        h('button', { type: 'button', 'aria-label': 'Remove ' + k, text: '×', onclick: () => { this._remove(k); this._render(); this.onchange(); } }))));
+        h('button', { type: 'button', 'aria-label': 'Remove ' + k, onclick: () => { this._remove(k); this._render(); this.onchange(); } }, svgIcon(X_MARK)))));
   }
   _render() {
     this.titleEl.textContent = !this.sel.size ? this.placeholder : this.single ? this.sel.keys().next().value : `${this.sel.size} selected`;
@@ -351,7 +352,6 @@ class CabgPicker {
         h('div', {}, h('span', { class: 'sublbl', text: 'Graft' }), this.graft._dd),
         h('div', {}, h('span', { class: 'sublbl', text: 'Target' }), this.targets)),
       h('div', { class: 'cabg-btns' },
-        h('button', { type: 'button', class: 'plus-btn', text: '+ Target', 'aria-label': 'Add another target for this graft', onclick: () => this._addTarget() }),
         h('button', { type: 'button', class: 'btn small', text: 'Add', onclick: () => this._add() })),
       this.bubbles);
   }
@@ -363,6 +363,7 @@ class CabgPicker {
   _addTarget() {
     const row = h('div', { class: 'tgt' }, this._select('Target', TARGETS)._dd);
     if (this.targets.children.length) row.append(h('button', { type: 'button', class: 'x', 'aria-label': 'Remove target', text: '×', onclick: () => row.remove() }));
+    else row.append(h('button', { type: 'button', class: 'tgt-plus', 'aria-label': 'Add another target for this graft', text: '+', onclick: () => this._addTarget() }));
     this.targets.append(row);
   }
   _resetInputs() { this.graft.value = ''; this.targets.replaceChildren(); this._addTarget(); }
@@ -377,7 +378,7 @@ class CabgPicker {
   _render() {
     this.bubbles.replaceChildren(...this.list.map((x, i) =>
       h('span', { class: 'bubble' }, h('span', { class: 'bt', text: `${x.g} → ${x.t.join(' → ')}` }),
-        h('button', { type: 'button', 'aria-label': 'Remove graft', text: '×', onclick: () => { this.list.splice(i, 1); this._render(); this.onchange(); } }))));
+        h('button', { type: 'button', 'aria-label': 'Remove graft', onclick: () => { this.list.splice(i, 1); this._render(); this.onchange(); } }, svgIcon(X_MARK)))));
   }
   get value() { return this.list.map(x => ({ g: x.g, t: x.t.slice() })); }
   set value(v) { this.list = (v || []).map(x => ({ g: x.g, t: x.t.slice() })); this._resetInputs(); this._render(); }
