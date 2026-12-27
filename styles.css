@@ -123,8 +123,11 @@ input[type=checkbox]:focus-visible + .box{box-shadow:0 0 0 3px rgba(230,57,70,.3
 .targets{display:flex;flex-direction:column;gap:8px}
 .tgt{display:flex;gap:6px;align-items:center}
 .tgt .inp{flex:1}
-.tgt .x{flex:none;border:0;background:none;color:var(--muted);font-size:20px;width:28px}
-.cabg-btns{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.tgt .x,.tgt-plus{flex:none;width:28px;height:28px;border-radius:50%;padding:0;line-height:1;display:grid;place-items:center}
+.tgt .x{border:0;background:none;color:var(--muted);font-size:20px}
+.tgt .tgt-plus{width:32px;height:32px;align-self:center;border:0;background:none;color:var(--red);font-size:26px;font-weight:500;line-height:32px;display:block;text-align:center;transform:translateY(-4px)}
+.tgt .tgt-plus:active{opacity:.5}
+.cabg-btns{display:flex;justify-content:flex-end;align-items:center;margin-top:10px}
 .plus-btn{border:1.5px dashed var(--red-l);background:#fff;color:var(--red);border-radius:999px;padding:7px 14px;font-weight:650;font-size:14px}
 
 .form-actions{display:flex;flex-direction:column;gap:6px;margin-top:10px}
