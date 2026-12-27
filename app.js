@@ -271,20 +271,6 @@ function enhanceSelect(sel) {
   return wrap;
 }
 document.addEventListener('pointerdown', e => { $$('.dd.open').forEach(w => { if (!w.contains(e.target)) w._close(); }); }, { passive: true });
-
-/* iPhone home-screen apps sometimes don't give a tapped field the keyboard:
-   focus the field ourselves at the end of the tap (still inside the user's gesture). */
-const TEXT_FIELD = 'input:not([type=checkbox]):not([type=hidden]):not([type=range]), textarea';
-document.addEventListener('touchend', e => {
-  const t = e.target.closest && e.target.closest(TEXT_FIELD);
-  if (t && document.activeElement !== t && !t.disabled) {
-    e.preventDefault();
-    t.focus();
-    const n = t.value.length;
-    try { if (t.type !== 'number') t.setSelectionRange(n, n); } catch (_) {}
-  }
-}, { passive: false });
-
 /* Styled calendar for a hidden yyyy-mm-dd input (keeps .value working) */
 const INPUT_VALUE = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];

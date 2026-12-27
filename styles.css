@@ -274,4 +274,4 @@ table.nums td{text-align:right;padding:7px 3px;border-top:1px solid var(--line)}
 .att-table b{color:var(--red)}
 
 /* make sure iOS treats every field as editable */
-input:not([type=checkbox]):not([type=range]),textarea{-webkit-user-select:text;user-select:text;touch-action:manipulation;cursor:text}
+input:not([type=checkbox]):not([type=range]),textarea{-webkit-user-select:text;user-select:text;touch-action:auto;cursor:text}
