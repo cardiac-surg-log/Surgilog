@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Surgilog">
+<title>Surgilog</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<main id="app">
+
+<!-- ============ HOME ============ -->
+<section id="view-home" class="view">
+  <header class="top">
+    <div>
+      <p class="eyebrow">Cardiac Surgery</p>
+      <h1>Case Log</h1>
+    </div>
+  </header>
+
+  <div class="tiles">
+    <div class="tile main"><b id="hTotal">0</b><span>Total<br>Cases</span></div>
+    <div class="tile half"><b id="hPrimary">0</b><span>Primary Surgeon</span></div>
+    <div class="tile half"><b id="hFirst">0</b><span>First Assist</span></div>
+    <div class="tile"><b id="hCor">0</b><span>Coronary</span></div>
+    <div class="tile"><b id="hAor">0</b><span>Aortic</span></div>
+    <div class="tile"><b id="hMit">0</b><span>Mitral</span></div>
+  </div>
+
+  <button type="button" class="btn big" id="newCaseBtn">+ Log a new case</button>
+
+  <div class="export-box">
+    <button type="button" class="btn big outline" id="exportBtn">
+      <svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13l3 4M12 13l-3 4"/></svg>
+      Export Excel
+    </button>
+    <p class="hint">Exporting to Excel (and emailing it to yourself) is the <b>only way to save your logs</b>. Your cases live only on this phone — if the app or its data is deleted, they cannot be recovered.</p>
+  </div>
+
+  <h2 class="sec-title">Recent cases</h2>
+  <div id="recent"></div>
+</section>
+
+<!-- ============ LOG ============ -->
+<section id="view-log" class="view" hidden>
+  <header class="top">
+    <div>
+      <p class="eyebrow">New entry</p>
+      <h1 id="logTitle">Log a Case</h1>
+    </div>
+  </header>
+
+  <form id="caseForm" autocomplete="off" novalidate>
+    <div class="field">
+      <span class="lbl">Date</span>
+      <input type="hidden" id="f-date">
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f-pid">Patient ID Number</label>
+      <input id="f-pid" class="inp" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Patient ID">
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <span class="lbl">Sex</span>
+        <div class="pills" id="f-sex"></div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="f-age">Age</label>
+        <input id="f-age" type="number" inputmode="numeric" min="0" max="120" class="inp" placeholder="Years">
+      </div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Urgency</span>
+      <div class="pills" id="f-urg"></div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Diagnosis</span>
+      <div id="f-diag"></div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Surgery</span>
+      <div id="f-surg"></div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Redo Surgery?</span>
+      <div class="pills" id="f-redo"></div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Role</span>
+      <div class="pills" id="f-role"></div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f-att">Attending Surgeon Initials</label>
+      <input id="f-att" class="inp" maxlength="8" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="e.g. JD">
+    </div>
+
+    <div class="field">
+      <span class="lbl">Exposure Technique</span>
+      <div id="f-exp"></div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Cannulation Strategy</span>
+      <div id="f-can"></div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Cardioplegia</span>
+      <div id="f-cpl"></div>
+    </div>
+
+    <div class="field cond" id="c-valve" hidden>
+      <span class="lbl">Prosthetic Valve Used</span>
+      <div class="row-sz">
+        <input id="f-valve" class="inp" placeholder="Valve (brand / model)">
+        <input id="f-valve-size" class="inp" placeholder="Size">
+      </div>
+    </div>
+
+    <div class="field cond" id="c-ring" hidden>
+      <span class="lbl">Annuloplasty Ring Used</span>
+      <div class="row-sz">
+        <input id="f-ring" class="inp" placeholder="Ring (brand / model)">
+        <input id="f-ring-size" class="inp" placeholder="Size">
+      </div>
+    </div>
+
+    <div class="field cond" id="c-neo" hidden>
+      <label class="check-line"><input type="checkbox" id="f-neo"><span class="box"></span> Neochords</label>
+    </div>
+
+    <div class="field cond" id="c-agraft" hidden>
+      <span class="lbl">Graft Used</span>
+      <div class="row-sz">
+        <input id="f-agraft" class="inp" placeholder="Graft (brand / type)">
+        <input id="f-agraft-size" class="inp" placeholder="Size">
+      </div>
+    </div>
+
+    <div class="field cond" id="c-cabg" hidden>
+      <span class="lbl">Graft Used &amp; Target</span>
+      <div id="f-cabg"></div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Surgical Steps Performed by You</span>
+      <div id="f-steps"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="field"><label class="lbl" for="f-xc">Cross-Clamp Time (min)</label><input id="f-xc" type="number" inputmode="numeric" min="0" class="inp"></div>
+      <div class="field"><label class="lbl" for="f-cpb">CPB Time (min)</label><input id="f-cpb" type="number" inputmode="numeric" min="0" class="inp"></div>
+      <div class="field"><label class="lbl" for="f-dhca">Circulatory Arrest Time (min)</label><input id="f-dhca" type="number" inputmode="numeric" min="0" class="inp"></div>
+      <div class="field"><label class="lbl" for="f-temp">Lowest Core Temperature (°C)</label><input id="f-temp" type="number" inputmode="decimal" step="0.1" class="inp"></div>
+      <div class="field full"><label class="lbl" for="f-ebl">Estimated Blood Loss (mL)</label><input id="f-ebl" type="number" inputmode="numeric" min="0" class="inp"></div>
+    </div>
+
+    <div class="field">
+      <span class="lbl">Outcome</span>
+      <div class="pills" id="f-out"></div>
+    </div>
+
+    <div class="field">
+      <label class="lbl" for="f-notes">Notes</label>
+      <textarea id="f-notes" class="inp" rows="6" placeholder="Indication, surgical steps, what I learned, what I did well, what I need to work on…"></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn big" id="saveBtn">Save Case</button>
+      <button type="button" class="btn ghost" id="cancelEditBtn" hidden>Cancel editing</button>
+      <button type="button" class="btn ghost" id="clearBtn">Clear form</button>
+    </div>
+  </form>
+</section>
+
+<!-- ============ STATS ============ -->
+<section id="view-stats" class="view" hidden>
+  <header class="top">
+    <div>
+      <p class="eyebrow">In depth</p>
+      <h1>Statistics</h1>
+    </div>
+  </header>
+  <div class="filters stats-filters">
+    <select id="stRole" aria-label="Filter by role">
+      <option value="">All roles</option>
+      <option>Primary Surgeon</option>
+      <option>First Assist</option>
+      <option>Second Assist</option>
+      <option>Observer</option>
+    </select>
+    <select id="stPeriod" aria-label="Filter by period">
+      <option value="">All time</option>
+      <option value="year">This year</option>
+      <option value="12m">Last 12 months</option>
+      <option value="3m">Last 3 months</option>
+    </select>
+    <select id="stAtt" aria-label="Filter by attending surgeon"><option value="">All attending surgeons</option></select>
+  </div>
+  <div id="statsBody"></div>
+</section>
+
+<!-- ============ HISTORY ============ -->
+<section id="view-history" class="view" hidden>
+  <header class="top">
+    <div>
+      <p class="eyebrow">All entries</p>
+      <h1>Case History</h1>
+    </div>
+  </header>
+  <div class="filters">
+    <div class="search"><input id="hSearch" class="inp" type="text" enterkeyhint="search" placeholder="Search cases…" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" class="search-x" id="hSearchX" aria-label="Clear search" hidden>×</button></div>
+    <select id="hField" aria-label="Search field"></select>
+  </div>
+  <p class="muted small" id="hCount"></p>
+  <div id="historyList"></div>
+</section>
+
+</main>
+
+<nav class="tabs" id="tabs">
+  <button type="button" class="tab on" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
+  <button type="button" class="tab" data-v="log"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Log</span></button>
+  <button type="button" class="tab" data-v="stats"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Stats</span></button>
+  <button type="button" class="tab" data-v="history"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>History</span></button>
+</nav>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="xlsx.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
