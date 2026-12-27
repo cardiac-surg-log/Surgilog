@@ -1161,7 +1161,22 @@ async function exportExcel() {
    Init
    ===================================================================== */
 function init() {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // updateViaCache 'none': always fetch a fresh sw.js so new versions are noticed
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
+      // installed iPhone apps rarely restart, so check for updates every time the app comes back to the screen
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+    }).catch(() => {});
+    // when a new version takes over, reload once so it shows immediately (an unsaved case is kept as a draft)
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      saveDraftNow();
+      location.reload();
+    });
+  }
   if (navigator.storage?.persist) navigator.storage.persist().catch(() => {});
   buildForm();
   buildHistoryControls();
